@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة الربح التجاري</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f2f6fb;
+    margin:0;
+    direction:rtl;
+}
+
+/* الشريط العلوي */
+.header{
+    background:linear-gradient(90deg,#0b4a8b,#1b6cb3);
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.header h1{
+    margin:0;
+    font-size:22px;
+}
+
+.header small{
+    font-size:13px;
+}
+
+/* الصندوق */
+.container{
+    max-width:700px;
+    margin:20px auto;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* الحقول */
+.field{
+    display:flex;
+    align-items:center;
+    margin-bottom:15px;
+    gap:10px;
+}
+
+.field label{
+    width:100%;
+    font-weight:bold;
+    margin-bottom:5px;
+}
+
+.field input{
+    flex:1;
+    padding:12px;
+    font-size:16px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+.currency{
+    font-size:15px;
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+/* زر */
+button{
+    width:100%;
+    margin-top:20px;
+    background:#2e7d32;
+    color:white;
+    border:none;
+    padding:14px;
+    font-size:18px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#256428;
+}
+
+/* النتيجة */
+.result{
+    display:none;
+    text-align:center;
+    margin-top:20px;
+    padding:20px;
+    border-radius:10px;
+    background:#e8f5e9;
+}
+
+.result.red{
+    background:#fdecea;
+}
+
+.result h2{
+    margin:0 0 10px;
+    font-size:22px;
+}
+
+.result p{
+    font-size:18px;
+    margin:0;
+}
+
+/* الملخص */
+.summary{
+    display:none;
+    margin-top:20px;
+    border-top:1px solid #ddd;
+    padding-top:15px;
+}
+
+.summary p{
+    margin:8px 0;
+    font-size:16px;
+}
+
+/* صندوق الدولار */
+.usd-box{
+    max-width:700px;
+    margin:20px auto 40px;
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+}
+
+.usd-box h2{
+    margin-top:0;
+    text-align:center;
+    color:#0b4a8b;
+}
+
+/* الشعار */
+.logo-box{
+    text-align:center;
+    margin:40px 0 30px;
+}
+
+.logo-box img{
+    max-width:260px;
+    width:100%;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>حاسبة الربح التجاري</h1>
+    <small>Profit Calculator SDG 🇸🇩</small>
+</div>
+
+<div class="container">
+
+    <label>رأس المال</label>
+    <div class="field">
+        <input type="number" id="capital">
+        <span class="currency">ج س</span>
+    </div>
+
+    <label>إجمالي التكلفة</label>
+    <div class="field">
+        <input type="number" id="cost">
+        <span class="currency">ج س</span>
+    </div>
+
+    <label>الإيراد</label>
+    <div class="field">
+        <input type="number" id="revenue">
+        <span class="currency">ج س</span>
+    </div>
+
+    <button onclick="calcProfit()">احسب الربح</button>
+
+    <div id="result" class="result">
+        <h2 id="percent"></h2>
+        <p id="status"></p>
+    </div>
+
+    <div id="summary" class="summary">
+        <p>• رأس المال: <strong id="sCapital"></strong> ج س</p>
+        <p>• إجمالي التكلفة: <strong id="sCost"></strong> ج س</p>
+        <p>• الربح الصافي: <strong id="sProfit"></strong> ج س</p>
+    </div>
+
+</div>
+
+<!-- حاسبة الدولار -->
+<div class="usd-box">
+    <h2>حاسبة الدولار مقابل الجنيه السوداني</h2>
+
+    <label>المبلغ بالجنيه السوداني</label>
+    <div class="field">
+        <input type="number" id="sdgAmount">
+        <span class="currency">ج س</span>
+    </div>
+
+    <label>القيمة بالدولار</label>
+    <div class="field">
+        <input type="text" id="usdAmount" readonly>
+        <span class="currency">$</span>
+    </div>
+
+    <button onclick="calcUSD()">احسب الدولار</button>
+</div>
+
+<!-- الشعار -->
+<div class="logo-box">
+    <img src="https://i.pinimg.com/736x/da/39/7b/da397bcc2f828add5ed091dff705a8ed.jpg" alt="شعار الموقع">
+</div>
+
+<script>
+function calcProfit(){
+    let capital = Number(document.getElementById("capital").value);
+    let cost = Number(document.getElementById("cost").value);
+    let revenue = Number(document.getElementById("revenue").value);
+
+    if(capital<=0 || cost<=0 || revenue<=0){
+        alert("الرجاء إدخال جميع القيم");
+        return;
+    }
+
+    let profit = revenue - cost;
+    let percent = ((profit / capital) * 100).toFixed(1);
+
+    document.getElementById("percent").innerText = "نسبة الربح: " + percent + "%";
+
+    let resultBox = document.getElementById("result");
+    let status = document.getElementById("status");
+
+    if(profit > 0){
+        resultBox.classList.remove("red");
+        status.innerText = "✔ مشروعك مربح";
+        status.style.color = "green";
+    }else{
+        resultBox.classList.add("red");
+        status.innerText = "✖ مشروعك خاسر";
+        status.style.color = "red";
+    }
+
+    resultBox.style.display = "block";
+    document.getElementById("summary").style.display = "block";
+
+    document.getElementById("sCapital").innerText = capital.toLocaleString();
+    document.getElementById("sCost").innerText = cost.toLocaleString();
+    document.getElementById("sProfit").innerText = profit.toLocaleString();
+}
+
+function calcUSD(){
+    const rate = 3600;
+    let sdg = Number(document.getElementById("sdgAmount").value);
+
+    if(sdg <= 0){
+        alert("أدخل مبلغ صحيح");
+        return;
+    }
+
+    document.getElementById("usdAmount").value = (sdg / rate).toFixed(2);
+}
+</script>
+
+</body>
+</html>
